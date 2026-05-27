@@ -1,0 +1,185 @@
+@page "/register"
+@layout MainLayout
+@using CyberCafe.Client.Models
+@using CyberCafe.Client.Services
+@inject IAuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Đăng Ký — CyberCafe</PageTitle>
+
+<div class="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 animate-slide-up">
+    <div class="w-full max-w-md">
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl
+                        bg-gradient-to-br from-primary-700 to-primary-950
+                        shadow-2xl shadow-primary-900/50 mb-5 relative">
+                <span class="text-4xl">✨</span>
+                <div class="absolute inset-0 rounded-2xl border-2 border-primary-500/30 animate-pulse-slow"></div>
+            </div>
+            <h1 class="font-heading font-bold text-4xl text-white tracking-widest uppercase">
+                Đăng <span class="neon-text">Ký</span>
+            </h1>
+            <p class="text-gray-500 text-sm mt-1 tracking-widest uppercase">Tạo tài khoản mới — Gaming Center</p>
+        </div>
+
+        <!-- Register Card -->
+        <div class="card-glass p-8 animate-fade-in">
+
+            @if (_successMessage is not null)
+            {
+                <div class="alert-success mb-6 flex items-center gap-2">
+                    <span>✓</span>
+                    <span>@_successMessage</span>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                <div class="alert-error mb-6 flex items-center gap-2" role="alert">
+                    <span>⚠</span>
+                    <span>@_errorMessage</span>
+                </div>
+            }
+
+            <EditForm id="register-form" Model="@_model" OnValidSubmit="HandleRegister">
+                <DataAnnotationsValidator />
+
+                <!-- Username -->
+                <div class="mb-4">
+                    <label for="register-username" class="block text-gray-400 text-sm font-medium mb-2 tracking-wide">
+                        TÊN ĐĂNG NHẬP
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">👤</span>
+                        <InputText id="register-username"
+                                   @bind-Value="_model.Username"
+                                   class="input-dark pl-10"
+                                   placeholder="Tối thiểu 3 ký tự..."
+                                   autocomplete="username"
+                                   disabled="@_isLoading" />
+                    </div>
+                    <ValidationMessage For="@(() => _model.Username)" class="validation-message" />
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label for="register-password" class="block text-gray-400 text-sm font-medium mb-2 tracking-wide">
+                        MẬT KHẨU
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">🔑</span>
+                        <InputText id="register-password"
+                                   @bind-Value="_model.Password"
+                                   type="@(_showPassword ? "text" : "password")"
+                                   class="input-dark pl-10 pr-10"
+                                   placeholder="Tối thiểu 6 ký tự..."
+                                   autocomplete="new-password"
+                                   disabled="@_isLoading" />
+                        <button type="button" id="register-toggle-password"
+                                @onclick="() => _showPassword = !_showPassword"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors text-sm">
+                            @(_showPassword ? "🙈" : "👁️")
+                        </button>
+                    </div>
+                    <ValidationMessage For="@(() => _model.Password)" class="validation-message" />
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-6">
+                    <label for="register-confirm-password" class="block text-gray-400 text-sm font-medium mb-2 tracking-wide">
+                        XÁC NHẬN MẬT KHẨU
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">🔐</span>
+                        <InputText id="register-confirm-password"
+                                   @bind-Value="_model.ConfirmPassword"
+                                   type="password"
+                                   class="input-dark pl-10"
+                                   placeholder="Nhập lại mật khẩu..."
+                                   autocomplete="new-password"
+                                   disabled="@_isLoading" />
+                    </div>
+                    <ValidationMessage For="@(() => _model.ConfirmPassword)" class="validation-message" />
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" id="register-submit-btn"
+                        class="btn-primary w-full flex items-center justify-center gap-2"
+                        disabled="@_isLoading">
+                    @if (_isLoading)
+                    {
+                        <span class="spinner"></span>
+                        <span>Đang tạo tài khoản...</span>
+                    }
+                    else
+                    {
+                        <span>✨</span>
+                        <span>Tạo Tài Khoản</span>
+                    }
+                </button>
+            </EditForm>
+
+            <div class="flex items-center gap-3 my-6">
+                <div class="flex-1 h-px bg-gray-800"></div>
+                <span class="text-gray-600 text-xs tracking-widest uppercase">Đã có tài khoản?</span>
+                <div class="flex-1 h-px bg-gray-800"></div>
+            </div>
+
+            <a href="/login" id="register-login-link"
+               class="btn-secondary w-full flex items-center justify-center gap-2">
+                <span>⚡</span>
+                <span>Đăng Nhập</span>
+            </a>
+        </div>
+
+        <p class="text-center text-gray-700 text-xs mt-6 tracking-widest uppercase">
+            ⚡ Powered by CyberCafe System
+        </p>
+    </div>
+</div>
+
+@code {
+    private readonly RegisterRequest _model = new();
+    private bool _isLoading;
+    private bool _showPassword;
+    private string? _errorMessage;
+    private string? _successMessage;
+
+    private async Task HandleRegister()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+        _successMessage = null;
+
+        try
+        {
+            var result = await AuthService.RegisterAsync(_model);
+
+            if (result.Success)
+            {
+                _successMessage = "Đăng ký thành công! Đang chuyển đến trang đăng nhập...";
+                await Task.Delay(1500);
+                Nav.NavigateTo("/login", forceLoad: false);
+            }
+            else
+            {
+                _errorMessage = result.Message ?? "Đăng ký thất bại. Vui lòng thử lại.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng.";
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.";
+            Console.Error.WriteLine($"Register error: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

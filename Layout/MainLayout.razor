@@ -1,0 +1,94 @@
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+@using CyberCafe.Client.Services
+@using CyberCafe.Client.Auth
+@using CyberCafe.Client.Shared
+@inject UserStateService UserState
+@inject NavigationManager Nav
+
+<div class="min-h-screen bg-surface-950 bg-cyber-grid bg-grid flex flex-col">
+
+    <!-- ── Top Navigation Bar ──────────────────────────────────────── -->
+    <header class="sticky top-0 z-50 border-b border-primary-900/40
+                   bg-surface-950/90 backdrop-blur-md shadow-lg shadow-black/50">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+            <!-- Logo -->
+            <a href="/" id="nav-logo" class="flex items-center gap-2.5 group flex-shrink-0">
+                <div class="relative w-9 h-9 rounded-lg bg-gradient-to-br from-primary-700 to-primary-900
+                            flex items-center justify-center shadow-lg shadow-primary-900/50
+                            group-hover:shadow-primary-600/40 transition-shadow duration-300">
+                    <span class="text-white text-xl leading-none">⚡</span>
+                    <!-- Glow ring on hover -->
+                    <div class="absolute inset-0 rounded-lg border border-primary-500/0
+                                group-hover:border-primary-500/50 transition-all duration-300"></div>
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="font-heading font-bold text-xl text-white tracking-widest uppercase">
+                        Cyber<span class="text-primary-500">Cafe</span>
+                    </span>
+                    <span class="text-gray-500 text-[9px] tracking-[0.2em] uppercase">Gaming Center</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links (hidden for Customer, shown for Admin/Staff) -->
+            <AuthorizeView Roles="Admin,Staff">
+                <Authorized>
+                    <nav class="hidden lg:flex items-center gap-1">
+                        @NavItem("/dashboard", "🏠", "Dashboard")
+                        @NavItem("/computers", "🖥️", "Máy Tính")
+                        @NavItem("/users", "👥", "Người Dùng")
+                        @NavItem("/food", "🍜", "Đồ Ăn")
+                    </nav>
+                </Authorized>
+            </AuthorizeView>
+
+            <!-- Customer nav -->
+            <AuthorizeView Roles="Customer">
+                <Authorized>
+                    <nav class="hidden lg:flex items-center gap-1">
+                        @NavItem("/dashboard", "🏠", "Trang Chủ")
+                        @NavItem("/my-sessions", "🎮", "Phiên Của Tôi")
+                    </nav>
+                </Authorized>
+            </AuthorizeView>
+
+            <!-- Auth section (NavBar component) -->
+            <NavBar />
+        </div>
+    </header>
+
+    <!-- ── Main Content ───────────────────────────────────────────── -->
+    <main class="flex-1 w-full">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
+            @Body
+        </div>
+    </main>
+
+    <!-- ── Footer ────────────────────────────────────────────────── -->
+    <footer class="border-t border-gray-800/50 py-4 text-center">
+        <p class="text-gray-600 text-xs font-heading tracking-widest uppercase">
+            ⚡ CyberCafe Gaming Center &copy; @DateTime.Now.Year
+        </p>
+    </footer>
+
+</div>
+
+@code {
+    // NavItem helper inline component
+    private RenderFragment NavItem(string Href, string Icon, string Label) => __builder =>
+    {
+        var current = Nav.Uri.Contains(Href, StringComparison.OrdinalIgnoreCase)
+                      && Href != "/";
+        __builder.OpenElement(0, "a");
+        __builder.AddAttribute(1, "href", Href);
+        __builder.AddAttribute(2, "class", $"flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-heading font-semibold tracking-wide transition-all duration-200 " +
+            (current
+                ? "bg-primary-900/40 text-primary-400 border border-primary-800/50"
+                : "text-gray-400 hover:text-gray-200 hover:bg-white/5"));
+        __builder.AddContent(3, Icon);
+        __builder.AddContent(4, " ");
+        __builder.AddContent(5, Label);
+        __builder.CloseElement();
+    };
+}

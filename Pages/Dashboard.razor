@@ -1,0 +1,107 @@
+@page "/"
+@page "/dashboard"
+@layout MainLayout
+@using Microsoft.AspNetCore.Components.Authorization
+@using CyberCafe.Client.Services
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject UserStateService UserState
+
+<PageTitle>Dashboard — CyberCafe</PageTitle>
+
+<div class="animate-fade-in">
+
+    <!-- Welcome Banner -->
+    <div class="relative overflow-hidden rounded-2xl mb-8
+                bg-gradient-to-r from-primary-950 via-surface-900 to-surface-950
+                border border-primary-900/40 shadow-xl shadow-primary-950/50 p-6 sm:p-8">
+        <!-- Background glow -->
+        <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full
+                    bg-primary-900/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-10 -left-10 w-48 h-48 rounded-full
+                    bg-primary-800/10 blur-2xl pointer-events-none"></div>
+
+        <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <p class="text-gray-500 text-sm font-heading tracking-widest uppercase mb-1">
+                    Chào mừng trở lại
+                </p>
+                <h1 class="font-heading font-bold text-3xl sm:text-4xl text-white">
+                    @(UserState.CurrentUser?.Username ?? "Người dùng")
+                    <span class="text-primary-500">!</span>
+                </h1>
+                <p class="text-gray-400 mt-1 text-sm">
+                    Vai trò:
+                    <span class="@RoleBadgeClass font-semibold px-2 py-0.5 rounded text-xs ml-1">
+                        @(UserState.CurrentUser?.Role ?? "—")
+                    </span>
+                </p>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="flex-shrink-0 bg-surface-950/60 border border-yellow-900/40 rounded-xl px-6 py-4">
+                <p class="text-gray-500 text-xs font-heading tracking-widest uppercase mb-1">Số Dư Ví</p>
+                <p class="font-heading font-bold text-3xl text-yellow-400">
+                    @(UserState.CurrentUser?.Balance.ToString("N0") ?? "0") đ
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats / Placeholder Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        @StatCard("🖥️", "Máy Đang Trống", "—", "text-green-400", "Đang tải...")
+        @StatCard("🎮", "Phiên Của Tôi", "—", "text-blue-400", "Đang tải...")
+        @StatCard("🍜", "Đơn Đồ Ăn", "—", "text-orange-400", "Đang tải...")
+    </div>
+
+    <!-- Coming soon notice -->
+    <div class="card-glass p-6 text-center border border-dashed border-primary-900/40">
+        <p class="text-4xl mb-3">🚀</p>
+        <h2 class="font-heading font-bold text-xl text-white mb-2">Tính Năng Đang Phát Triển</h2>
+        <p class="text-gray-500 text-sm">
+            Trang dashboard đầy đủ với danh sách máy tính và đặt máy trực tuyến sẽ sớm ra mắt.
+        </p>
+    </div>
+
+</div>
+
+@code {
+    private string RoleBadgeClass => UserState.CurrentUser?.Role switch
+    {
+        "Admin"    => "bg-purple-900/60 text-purple-300 border border-purple-700/50",
+        "Staff"    => "bg-blue-900/60 text-blue-300 border border-blue-700/50",
+        "Customer" => "bg-green-900/60 text-green-300 border border-green-700/50",
+        _          => "bg-gray-800 text-gray-400"
+    };
+
+    // Inline StatCard component
+    private RenderFragment StatCard(string Icon, string Label, string Value, string Color, string Note) => __builder =>
+    {
+        __builder.OpenElement(0, "div");
+        __builder.AddAttribute(1, "class", "card-glass p-5 flex items-center gap-4");
+        
+        // Icon circle
+        __builder.OpenElement(2, "div");
+        __builder.AddAttribute(3, "class", "w-12 h-12 rounded-xl bg-surface-900 flex items-center justify-center text-2xl flex-shrink-0");
+        __builder.AddContent(4, Icon);
+        __builder.CloseElement();
+
+        // Content
+        __builder.OpenElement(5, "div");
+        __builder.OpenElement(6, "p");
+        __builder.AddAttribute(7, "class", "text-gray-500 text-xs font-heading tracking-widest uppercase");
+        __builder.AddContent(8, Label);
+        __builder.CloseElement();
+        __builder.OpenElement(9, "p");
+        __builder.AddAttribute(10, "class", $"font-heading font-bold text-2xl {Color}");
+        __builder.AddContent(11, Value);
+        __builder.CloseElement();
+        __builder.OpenElement(12, "p");
+        __builder.AddAttribute(13, "class", "text-gray-600 text-xs");
+        __builder.AddContent(14, Note);
+        __builder.CloseElement();
+        __builder.CloseElement(); // content div
+
+        __builder.CloseElement(); // card div
+    };
+}

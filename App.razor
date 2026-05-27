@@ -1,0 +1,39 @@
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <NotAuthorized>
+                    @{
+                        var returnUrl = Uri.EscapeDataString(NavigationManager.Uri);
+                    }
+                    <RedirectToLogin ReturnUrl="@returnUrl" />
+                </NotAuthorized>
+                <Authorizing>
+                    <!-- Màn hình loading khi đang kiểm tra auth -->
+                    <div class="min-h-screen flex items-center justify-center bg-surface-950">
+                        <div class="text-center">
+                            <div class="w-12 h-12 rounded-full border-4 border-primary-700 border-t-primary-400 animate-spin mx-auto"></div>
+                            <p class="mt-4 text-gray-500 text-sm font-heading tracking-widest uppercase">Xác thực...</p>
+                        </div>
+                    </div>
+                </Authorizing>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <PageTitle>404 — Không Tìm Thấy</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <div class="min-h-[60vh] flex flex-col items-center justify-center text-center animate-fade-in">
+                    <p class="text-8xl mb-4">💻</p>
+                    <h1 class="font-heading font-bold text-5xl text-white mb-2">
+                        4<span class="neon-text">0</span>4
+                    </h1>
+                    <p class="text-gray-500 text-lg mb-6">Trang này không tồn tại hoặc đã bị xóa.</p>
+                    <a href="/" class="btn-primary">⚡ Về Trang Chủ</a>
+                </div>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
+
+@inject NavigationManager NavigationManager

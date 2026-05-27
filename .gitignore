@@ -1,0 +1,25 @@
+## Build and Publish Folders
+bin/
+obj/
+publish/
+
+## Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+## IDEs and Editors
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.userprefs
+
+## Operating Systems
+.DS_Store
+Thumbs.db
+desktop.ini

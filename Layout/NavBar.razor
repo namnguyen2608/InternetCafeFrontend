@@ -1,0 +1,101 @@
+@using CyberCafe.Client.Services
+@using CyberCafe.Client.Auth
+@inject UserStateService UserState
+@inject IAuthService AuthService
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="relative flex items-center gap-3">
+    @if (UserState.IsAuthenticated && UserState.CurrentUser is { } user)
+    {
+        <!-- Authenticated: hiển thị info + logout -->
+        <div class="hidden md:flex items-center gap-4 animate-fade-in">
+            <!-- Balance Badge -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-900 border border-primary-800/40">
+                <span class="text-yellow-400 text-sm">💰</span>
+                <span class="text-yellow-300 font-heading font-semibold text-sm tracking-wide">
+                    @user.Balance.ToString("N0") đ
+                </span>
+            </div>
+
+            <!-- User Info -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-900 border border-slate-700/40">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
+                    <span class="text-white text-xs font-bold">@user.Username[0..1].ToUpper()</span>
+                </div>
+                <span class="text-gray-200 text-sm font-medium">@user.Username</span>
+                <span class="px-1.5 py-0.5 rounded text-xs font-semibold
+                      @(user.IsAdmin ? "bg-purple-900/60 text-purple-300 border border-purple-700/50" :
+                        user.IsStaff ? "bg-blue-900/60 text-blue-300 border border-blue-700/50" :
+                                       "bg-green-900/60 text-green-300 border border-green-700/50")">
+                    @user.Role
+                </span>
+            </div>
+
+            <!-- Logout Button -->
+            <button id="nav-logout-btn"
+                    @onclick="HandleLogout"
+                    disabled="@_isLoggingOut"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-800/50
+                           text-red-400 hover:bg-red-950/50 hover:border-red-600 hover:text-red-300
+                           text-sm transition-all duration-200">
+                @if (_isLoggingOut)
+                {
+                    <span class="spinner" style="width:14px;height:14px;"></span>
+                }
+                else
+                {
+                    <span>⏻</span>
+                }
+                <span class="font-heading font-semibold tracking-wide">Đăng Xuất</span>
+            </button>
+        </div>
+
+        <!-- Mobile: chỉ hiện icon và logout -->
+        <div class="flex md:hidden items-center gap-2">
+            <span class="text-yellow-300 text-sm font-heading">@user.Balance.ToString("N0")đ</span>
+            <button @onclick="HandleLogout" class="text-red-400 hover:text-red-300 p-1">⏻</button>
+        </div>
+    }
+    else
+    {
+        <!-- Unauthenticated: Login + Register buttons -->
+        <div class="flex items-center gap-2 animate-fade-in">
+            <a href="/login" id="nav-login-link"
+               class="btn-secondary py-2 px-4 text-sm">
+                Đăng Nhập
+            </a>
+            <a href="/register" id="nav-register-link"
+               class="btn-primary py-2 px-4 text-sm">
+                Đăng Ký
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _isLoggingOut;
+
+    protected override void OnInitialized()
+    {
+        UserState.OnChange += OnUserStateChanged;
+    }
+
+    private void OnUserStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleLogout()
+    {
+        _isLoggingOut = true;
+        await AuthService.LogoutAsync();
+        _isLoggingOut = false;
+        Nav.NavigateTo("/login", forceLoad: false);
+    }
+
+    public void Dispose()
+    {
+        UserState.OnChange -= OnUserStateChanged;
+    }
+}
